@@ -4,14 +4,14 @@
 > **100% open and random — no rigging.**
 
 ## Files
-1. `seat-arrangement.html` : the main webpage
+1. `arrangement.html` : the main webpage
 2. `algorithm.js` : the shuffling code that generates a new seating chart
 3. `appearance.css` : styling, colors, and animations
 
 ## How to Test It Yourself
 1. On this GitHub page, click the green **Code** button and select **Download ZIP**.
 2. Unzip the file so all files stay in the **same folder**.
-3. Double-click `seat-arrangement.html` (or drag it into your browser).
+3. Double-click `arrangement.html` (or drag it into your browser).
 4. Click **GENERATE** to create a new seating chart. Click it a few times to see that every result is freshly randomized.
 
 ## How It Works (`algorithm.js`)

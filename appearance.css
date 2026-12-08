@@ -1,0 +1,726 @@
+/* =========================================
+   1. 系統主題配色變數 (整體縮小 0.9 倍尺寸設定)
+   ========================================= */
+:root {
+    --bg-page: #0e0e11;
+    --bg-panel: #18181d;
+    --bg-stage: #24242c;
+    --text-stage: #a1a1aa;
+    --text-primary: #f4f4f6;
+    --text-secondary: #8e8e9a;
+    --tile-bg: #202027;
+    --tile-border: #3e3e48;
+    --tile-final-border: #ffffff;
+    --tile-size: 70px;
+    --tile-gap: 13px;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg-page: #e5e7eb;
+        --bg-panel: #f4f4f6;
+        --bg-stage: #e2e4e9;
+        --text-stage: #52525b;
+        --text-primary: #18181b;
+        --text-secondary: #71717a;
+        --tile-bg: #ffffff;
+        --tile-border: #cbd5e1;
+        --tile-final-border: #18181b;
+    }
+}
+
+/* =========================================
+   2. 全域與主版面配置
+   ========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 32px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+}
+
+#fireworks-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.top-header {
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.top-header h1 {
+    font-size: 3.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+
+.main-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1240px;
+}
+
+.panels-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 58px;
+}
+
+/* =========================================
+   3. 第二層背景板 & Stage 標示
+   ========================================= */
+.seat-panel {
+    background-color: var(--bg-panel);
+    border: none;
+    border-radius: 28px;
+    padding: 26px 36px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background-color 0.25s ease;
+}
+
+.stage-banner {
+    width: 100%;
+    padding: 8px 0;
+    margin-bottom: 18px;
+    background-color: var(--bg-stage);
+    color: var(--text-stage);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+/* =========================================
+   4. 6x6 座位格線與動畫設計
+   ========================================= */
+.grid-6x6 {
+    width: calc(var(--tile-size) * 6 + var(--tile-gap) * 5);
+    height: calc(var(--tile-size) * 6 + var(--tile-gap) * 5);
+}
+
+/* 左側輸入框矩陣 */
+#previous-grid {
+    display: grid;
+    grid-template-columns: repeat(6, var(--tile-size));
+    grid-template-rows: repeat(6, var(--tile-size));
+    gap: var(--tile-gap);
+}
+
+.prev-input {
+    width: 100%;
+    height: 100%;
+    background-color: var(--tile-bg);
+    color: var(--text-primary);
+    border: 2px solid var(--tile-border);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 1.12rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.prev-input:focus {
+    border-color: #FFD700;
+}
+
+/* 右側動態位移舞台 */
+.new-grid-stage {
+    position: relative;
+}
+
+.new-tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--tile-size);
+    height: var(--tile-size);
+    /* 0.1 秒線性換位動畫 */
+    transition: transform 0.1s linear;
+    will-change: transform;
+    z-index: 1;
+}
+
+.tile-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--tile-bg);
+    color: var(--text-primary);
+    border: 2px solid var(--tile-border);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.12rem;
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: none;
+    transition: border-color 0.2s ease, border-width 0.2s ease, transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+/* 最終結果底樣式：細一點的白邊框 */
+.new-tile.is-final .tile-inner {
+    border: 1.5px solid var(--tile-final-border);
+}
+
+/* 左上角至右下角：加粗 + 彩虹顏色 + 縮放波浪動畫 */
+.new-tile.wave-animate .tile-inner {
+    animation: rainbowThickWave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--wave-delay, 0ms);
+}
+
+@keyframes rainbowThickWave {
+    0% {
+        transform: scale(1);
+        border-width: 1.5px;
+        border-color: var(--tile-final-border);
+        box-shadow: none;
+    }
+    20% {
+        border-width: 4.5px;
+        border-color: #ff595e;
+        box-shadow: 0 0 12px rgba(255, 89, 94, 0.55);
+    }
+    40% {
+        transform: scale(1.2);
+        border-width: 5px;
+        border-color: #ffca3a;
+        box-shadow: 0 0 16px rgba(255, 202, 58, 0.65);
+    }
+    60% {
+        border-width: 4.5px;
+        border-color: #8ac926;
+        box-shadow: 0 0 14px rgba(138, 201, 38, 0.55);
+    }
+    80% {
+        border-width: 3.5px;
+        border-color: #1982c4;
+        box-shadow: 0 0 10px rgba(25, 130, 196, 0.45);
+    }
+    92% {
+        border-width: 2.5px;
+        border-color: #c77dff;
+    }
+    100% {
+        transform: scale(1);
+        border-width: 1.5px;
+        border-color: var(--tile-final-border);
+        box-shadow: none;
+    }
+}
+
+/* =========================================
+   4.5 特殊角色 ("表哥" / "蔣近平" / "草哥")：
+       跑馬燈外框 + 統一計時器每 1 秒輪流跳動一次 + 懸停平滑放大替換
+   ========================================= */
+.new-tile.is-special {
+    z-index: 25;
+    cursor: pointer;
+}
+
+.new-tile.is-special:hover,
+.new-tile.is-special:focus-within {
+    z-index: 40;
+}
+
+/* 平時狀態：無燈光發散，完全靜止不自行跳動 */
+.new-tile.is-special .tile-inner {
+    border: none;
+    overflow: hidden;
+    transform: translateY(-3px) scale(1);
+    box-shadow: 0 5px 0 #26262e;
+    text-shadow: none;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+/* 跑馬燈漸層底層共用設定 */
+.new-tile.is-special .tile-inner::before {
+    content: "";
+    position: absolute;
+    inset: -35%;
+    animation: marqueeBorderSpin 2s linear infinite;
+    z-index: 0;
+}
+
+/* 主題一 ("表哥")：彩虹跑馬燈 */
+.new-tile.is-special.theme-rainbow .tile-inner::before {
+    background: conic-gradient(
+        from 0deg,
+        #ff595e,
+        #ff9f1c,
+        #ffca3a,
+        #8ac926,
+        #00f5d4,
+        #1982c4,
+        #c77dff,
+        #ff595e
+    );
+}
+
+/* 主題二 ("蔣近平")：紅色與藍色跑馬燈 */
+.new-tile.is-special.theme-red-blue .tile-inner::before {
+    background: conic-gradient(
+        from 0deg,
+        #ff2a55,
+        #ff5964,
+        #0077ff,
+        #00b4d8,
+        #ff2a55,
+        #ff5964,
+        #0077ff,
+        #00b4d8,
+        #ff2a55
+    );
+    animation-duration: 1.8s;
+}
+
+/* 主題三 ("草哥")：草綠螢光跑馬燈 */
+.new-tile.is-special.theme-grass-green .tile-inner::before {
+    background: conic-gradient(
+        from 0deg,
+        #10b981,
+        #84cc16,
+        #bef264,
+        #22c55e,
+        #059669,
+        #84cc16,
+        #10b981
+    );
+    animation-duration: 1.9s;
+}
+
+/* 內層遮罩：留出 3.5px 跑馬燈邊框厚度 */
+.new-tile.is-special .tile-inner::after {
+    content: "";
+    position: absolute;
+    inset: 3.5px;
+    background-color: var(--tile-bg);
+    border-radius: 9px;
+    z-index: 1;
+    transition: opacity 0.18s ease-out;
+}
+
+@keyframes marqueeBorderSpin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.special-text {
+    position: relative;
+    z-index: 2;
+    font-size: 1.04rem;
+    color: var(--text-primary);
+    transition: opacity 0.18s ease-out;
+}
+
+/* 圓角照片：直接覆蓋按鈕內部，預設隱藏 */
+.special-photo {
+    position: absolute;
+    inset: 3.5px;
+    width: calc(100% - 7px);
+    height: calc(100% - 7px);
+    object-fit: cover;
+    border-radius: 9px;
+    z-index: 3;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.18s ease-out, transform 0.2s ease-out;
+    pointer-events: none;
+}
+
+/* =========================================
+   4.6 "草哥" 專屬純 CSS 魔術方塊背景與文字 ("我草哥\n沒圖")
+   ========================================= */
+.special-rubiks {
+    position: absolute;
+    inset: 3.5px;
+    border-radius: 9px;
+    background: radial-gradient(circle at center, #1f2922 0%, #111613 100%);
+    z-index: 3;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.18s ease-out, transform 0.2s ease-out;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rubiks-cube {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.cube-face {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1.5px;
+    padding: 1.5px;
+    background-color: #111115;
+    border-radius: 2px;
+}
+
+.cube-face i {
+    display: block;
+    border-radius: 1px;
+}
+
+.face-top {
+    left: calc(50% - 22px);
+    top: calc(50% - 20px);
+    transform-origin: 100% 100%;
+    transform: rotate(30deg) skewX(-30deg) scaleY(0.866);
+}
+
+.face-left {
+    left: calc(50% - 22px);
+    top: calc(50% + 2px);
+    transform-origin: 100% 0;
+    transform: skewY(-30deg) scaleX(0.866);
+}
+
+.face-right {
+    left: 50%;
+    top: calc(50% + 2px);
+    transform-origin: 0 0;
+    transform: skewY(30deg) scaleX(0.866);
+}
+
+.c-w { background-color: #f8fafc; }
+.c-y { background-color: #facc15; }
+.c-r { background-color: #ef4444; }
+.c-o { background-color: #f97316; }
+.c-b { background-color: #3b82f6; }
+.c-g { background-color: #22c55e; }
+
+.rubiks-caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.96rem;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-shadow:
+        0 1px 2px #000000,
+        0 0 6px #000000,
+        -1px -1px 0 #000000,
+        1px -1px 0 #000000,
+        -1px 1px 0 #000000,
+        1px 1px 0 #000000;
+    z-index: 4;
+}
+
+/* 僅在生成完成波浪當下執行一次波浪，結束後即停止 */
+.new-tile.is-special.wave-animate .tile-inner {
+    animation: marqueeSpecialWave 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--wave-delay, 0ms) forwards;
+}
+
+@keyframes marqueeSpecialWave {
+    0% {
+        transform: translateY(-3px) scale(1);
+        box-shadow: 0 5px 0 #26262e;
+    }
+    40% {
+        transform: translateY(-6px) scale(1.2);
+        box-shadow: 0 7px 0 #26262e;
+    }
+    100% {
+        transform: translateY(-3px) scale(1);
+        box-shadow: 0 5px 0 #26262e;
+    }
+}
+
+/* 統一計時器點名輪到的單次彈跳動畫 */
+.new-tile.is-special.is-hopping .tile-inner {
+    animation: unifiedTurnHop 0.55s ease-out forwards;
+}
+
+@keyframes unifiedTurnHop {
+    0% {
+        transform: translateY(-3px) scale(1);
+        box-shadow: 0 5px 0 #26262e;
+    }
+    42% {
+        transform: translateY(-13px) scale(1.06);
+        box-shadow: 0 11px 0 #26262e;
+    }
+    76% {
+        transform: translateY(-3px) scale(1);
+        box-shadow: 0 5px 0 #26262e;
+    }
+    90% {
+        transform: translateY(-5px) scale(1.015);
+        box-shadow: 0 6px 0 #26262e;
+    }
+    100% {
+        transform: translateY(-3px) scale(1);
+        box-shadow: 0 5px 0 #26262e;
+    }
+}
+
+/* 滑鼠接觸：放大 + 啟動對應主題霓虹燈光 + 替換內部畫面 (覆蓋輪跳狀態) */
+.new-tile.is-special.theme-rainbow:hover .tile-inner,
+.new-tile.is-special.theme-rainbow:focus-within .tile-inner {
+    transform: translateY(-5px) scale(1.18);
+    animation: neonRainbowGlow 1.8s linear infinite;
+}
+
+.new-tile.is-special.theme-red-blue:hover .tile-inner,
+.new-tile.is-special.theme-red-blue:focus-within .tile-inner {
+    transform: translateY(-5px) scale(1.18);
+    animation: neonRedBlueGlow 1.4s linear infinite;
+}
+
+.new-tile.is-special.theme-grass-green:hover .tile-inner,
+.new-tile.is-special.theme-grass-green:focus-within .tile-inner {
+    transform: translateY(-5px) scale(1.18);
+    animation: neonGrassGreenGlow 1.6s linear infinite;
+}
+
+.new-tile.is-special:hover .special-text,
+.new-tile.is-special:focus-within .special-text {
+    opacity: 0;
+}
+
+.new-tile.is-special:hover .tile-inner.img-missing .special-text,
+.new-tile.is-special:focus-within .tile-inner.img-missing .special-text {
+    opacity: 1;
+}
+
+.new-tile.is-special:hover .special-photo,
+.new-tile.is-special:focus-within .special-photo,
+.new-tile.is-special:hover .special-rubiks,
+.new-tile.is-special:focus-within .special-rubiks {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 表哥：彩虹霓虹燈光 */
+@keyframes neonRainbowGlow {
+    0%, 100% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(255, 89, 94, 0.9),
+            0 0 32px rgba(255, 89, 94, 0.55);
+    }
+    25% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(255, 202, 58, 0.9),
+            0 0 32px rgba(255, 202, 58, 0.55);
+    }
+    50% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(0, 245, 212, 0.9),
+            0 0 32px rgba(0, 245, 212, 0.55);
+    }
+    75% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(199, 125, 255, 0.9),
+            0 0 32px rgba(199, 125, 255, 0.55);
+    }
+}
+
+/* 蔣近平：紅色與藍色霓虹燈光 */
+@keyframes neonRedBlueGlow {
+    0%, 100% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(255, 42, 85, 0.95),
+            0 0 32px rgba(255, 42, 85, 0.6);
+    }
+    50% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(0, 119, 255, 0.95),
+            0 0 32px rgba(0, 119, 255, 0.6);
+    }
+}
+
+/* 草哥：草綠螢光霓虹燈光 */
+@keyframes neonGrassGreenGlow {
+    0%, 100% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(34, 197, 94, 0.95),
+            0 0 32px rgba(34, 197, 94, 0.6);
+    }
+    50% {
+        box-shadow:
+            0 6px 0 #26262e,
+            0 0 16px rgba(163, 230, 53, 0.95),
+            0 0 32px rgba(163, 230, 53, 0.6);
+    }
+}
+
+/* =========================================
+   5. 面板下方標題與上卷軸狀態過渡
+   ========================================= */
+.panel-caption {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.panel-caption h2 {
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+}
+
+.sub-caption {
+    margin-top: 4px;
+    font-size: 1.08rem;
+    color: var(--text-secondary);
+}
+
+/* 上卷軸過渡視窗 */
+.status-roller {
+    position: relative;
+    height: 28px;
+    min-width: 220px;
+    margin-top: 4px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.status-item {
+    position: absolute;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    white-space: nowrap;
+}
+
+.status-item.is-active {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.status-item.is-exiting {
+    transform: translateY(-100%);
+    opacity: 0;
+}
+
+/* Generating：閃爍灰色 */
+.status-item.state-generating {
+    color: #9ca3af;
+    animation: blinkGray 0.75s ease-in-out infinite;
+}
+
+@keyframes blinkGray {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.25;
+    }
+}
+
+/* Done!：彩色漸層動態字樣 */
+.status-item.state-done {
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #c77dff, #ff595e);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbowFlow 2s linear infinite;
+}
+
+@keyframes rainbowFlow {
+    0% {
+        background-position: 0% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+/* =========================================
+   6. 黃色 GENERATE 按鈕 (立體高度陰影 + 按下非線性縮小至 80%)
+   ========================================= */
+#generate-btn {
+    margin-top: -26px;
+    padding: 17px 48px;
+    background-color: #FFD700;
+    color: #111111;
+    border: none;
+    border-radius: 20px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #b89600, 0 15px 28px rgba(0, 0, 0, 0.55);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.15s ease;
+    z-index: 10;
+}
+
+#generate-btn:hover:not(:disabled) {
+    background-color: #ffe033;
+}
+
+#generate-btn:active,
+#generate-btn.is-pressed {
+    transform: scale(0.8);
+    box-shadow: 0 2px 0 #b89600, 0 5px 12px rgba(0, 0, 0, 0.55);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#generate-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+}

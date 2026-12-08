@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Arrangement</title>
+    <link rel="stylesheet" href="appearance.css">
+</head>
+<body>
+    <!-- 全頁面慶祝煙火畫布 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- 網頁中央上方標題 -->
+    <header class="top-header">
+        <h1>122 Seat</h1>
+    </header>
+
+    <main class="main-wrapper">
+        <div class="panels-container">
+            <!-- 左半邊：原本座位 -->
+            <section class="seat-panel">
+                <div class="stage-banner">Stage</div>
+                <div id="previous-grid" class="grid-6x6"></div>
+                <div class="panel-caption">
+                    <h2>Previous</h2>
+                    <p class="sub-caption">Tap to modify</p>
+                </div>
+            </section>
+
+            <!-- 右半邊：生成結果 -->
+            <section class="seat-panel">
+                <div class="stage-banner">Stage</div>
+                <div id="new-grid" class="grid-6x6 new-grid-stage"></div>
+                <div class="panel-caption">
+                    <h2>New Arrangement</h2>
+                    <!-- 上卷軸狀態過渡容器 -->
+                    <div id="status-roller" class="status-roller">
+                        <span class="status-item is-active">Press GENERATE !</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 黃色生成按鈕 -->
+        <button id="generate-btn" type="button">GENERATE</button>
+    </main>
+
+    <script src="algorithm.js"></script>
+</body>
+</html>
